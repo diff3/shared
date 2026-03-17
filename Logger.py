@@ -5,8 +5,8 @@ from colorama import init, Fore, Style
 from datetime import datetime
 from enum import Enum, IntEnum
 
-from utils.ConfigLoader import ConfigLoader
-from utils.PathUtils import get_logs_root
+from shared.ConfigLoader import ConfigLoader
+from shared.PathUtils import get_logs_root
 
 config = ConfigLoader.get_config()
 init()

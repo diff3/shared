@@ -70,7 +70,7 @@ class ConfigLoader:
         return _config
 
     @staticmethod
-    def load_config(filepath: str = "etc/config.yaml") -> dict:
+    def load_config(filepath: str = "config/config.yaml") -> dict:
         """
         Loads the configuration file if not already cached.
         Also overlays optional program-specific config at protocols/<program>/<expansion>/<version>/config.yaml.
