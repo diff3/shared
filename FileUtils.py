@@ -2,7 +2,9 @@
 # -*- coding: utf-8 -*-
 
 import json
-import os
+from pathlib import Path
+
+from shared.PathUtils import get_debug_root, get_def_root
 
 
 class FileHandler():
@@ -29,18 +31,15 @@ class FileHandler():
             return json.load(file)
 
     @staticmethod
-    def load_payload(program: str, version: str, case: str, expansion: str | None = None) -> bytes:
+    def load_payload(program: str | None, version: str | None, case: str, expansion: str | None = None) -> bytes:
         """
         Load payload bytes for a case.
         Requires debug json; raises if missing.
         """
-        if expansion:
-            debug_path = f"protocols/{program}/{expansion}/{version}/data/debug/{case}.json"
-        else:
-            debug_path = f"protocols/{program}/{version}/data/debug/{case}.json"
+        debug_path = get_debug_root() / f"{case}.json"
 
-        if os.path.exists(debug_path):
-            data = FileHandler.load_json_file(debug_path)
+        if debug_path.exists():
+            data = FileHandler.load_json_file(str(debug_path))
             header_mode = data.get("header_mode")
 
             # Auth 1-byte headers: def förväntar opcode i payload, så använd full raw_data_hex om den finns.
@@ -64,16 +63,13 @@ class FileHandler():
         raise FileNotFoundError(f"Debug payload not found for {case}")
 
     @staticmethod
-    def list_def_files(program: str, version: str, expansion: str | None = None) -> list[str]:
-        if expansion:
-            folder = f"protocols/{program}/{expansion}/{version}/data/def"
-        else:
-            folder = f"protocols/{program}/{version}/data/def"
-        if not os.path.exists(folder):
+    def list_def_files(program: str | None, version: str | None, expansion: str | None = None) -> list[str]:
+        folder = get_def_root()
+        if not folder.exists():
             return []
 
         return sorted([
-            f.replace(".def", "")
-            for f in os.listdir(folder)
-            if f.endswith(".def")
+            f.stem
+            for f in folder.iterdir()
+            if f.is_file() and f.suffix == ".def"
         ])
